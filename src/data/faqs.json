@@ -61,7 +61,7 @@
     "category": "Account and Registration",
     "question": "How do I create a new account or register?",
     "answer": "To register, click the 'Sign Up' button in the navigation header. Provide your full name, work email address, and a secure password. Alternatively, you can use Single Sign-On (SSO) with Google, GitHub, or Microsoft for one-click onboarding.",
-    "keywords": ["register", "create account", "sign up", "registration", "new user", "join", "enroll", "onboarding"]
+    "keywords": ["register", "create account", "sign up", "registration", "new user", "join", "enroll", "onboarding", "open account", "open new account", "want to sign up", "create an account"]
   },
   {
     "id": "acc-02",
@@ -174,8 +174,8 @@
     "id": "pay-01",
     "category": "Payments and Billing",
     "question": "What payment methods and currencies are supported?",
-    "answer": "We accept all major credit and debit cards (Visa, MasterCard, American Express, Discover), PayPal, Apple Pay, and Google Pay. Enterprise plans can also pay via wire transfer, ACH, or net-30 corporate invoicing in USD, EUR, GBP, CAD, and AUD.",
-    "keywords": ["payment methods", "credit card", "debit card", "paypal", "apple pay", "currency", "accepted payments"]
+    "answer": "We accept all major credit and debit cards (Visa, MasterCard, American Express, Discover), PayPal, Apple Pay, Google Pay, and UPI. Enterprise plans can also pay via wire transfer, ACH, or net-30 corporate invoicing in USD, EUR, GBP, CAD, and AUD.",
+    "keywords": ["payment methods", "credit card", "credit cards", "debit card", "paypal", "apple pay", "currency", "accepted payments", "upi", "pay using upi", "pay", "payment"]
   },
   {
     "id": "pay-02",
@@ -232,7 +232,7 @@
     "category": "Orders and Delivery",
     "question": "How can I track my order status?",
     "answer": "Once your order has been dispatched, you will receive an email containing a real-time carrier tracking link. You can also monitor your shipment anytime by entering your Order ID and email address in our Order Tracking portal.",
-    "keywords": ["track order", "order status", "tracking number", "where is my package", "shipment tracking", "delivery status"]
+    "keywords": ["track order", "order status", "tracking number", "where is my package", "where is my order", "check delivery status", "shipment tracking", "delivery status", "check order", "track package"]
   },
   {
     "id": "ord-02",

@@ -22,25 +22,53 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Format subtle, clean match badge
+  // Format accurate match badge per confidence threshold
   const renderBadge = () => {
-    if (!isBot || !message.matchMethod || message.matchMethod === 'fallback') return null;
+    if (!isBot || !message.matchMethod) return null;
 
     if (message.matchMethod === 'intent') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
-          <Sparkles className="w-2.5 h-2.5" />
-          <span>Assistant</span>
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80">
+          <Sparkles className="w-2.5 h-2.5 text-indigo-500" />
+          <span>Conversational Response</span>
         </span>
       );
     }
 
-    const percentage = message.matchScore ? Math.round(message.matchScore * 100) : 95;
+    if (message.matchMethod === 'fallback') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+          <span>No Relevant FAQ Found</span>
+        </span>
+      );
+    }
 
+    const percentage = message.matchScore ? Math.round(message.matchScore * 100) : 0;
+
+    // High Confidence: 75% - 100%
+    if (percentage >= 75) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80">
+          <Check className="w-2.5 h-2.5 text-emerald-600" />
+          <span>✓ Verified FAQ ({percentage}% match)</span>
+        </span>
+      );
+    }
+
+    // Medium Confidence: 55% - 74%
+    if (percentage >= 55) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80">
+          <Sparkles className="w-2.5 h-2.5 text-amber-500" />
+          <span>Possible FAQ Match ({percentage}% match)</span>
+        </span>
+      );
+    }
+
+    // Low Confidence: Below 55%
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
-        <Sparkles className="w-2.5 h-2.5" />
-        <span>Verified FAQ ({percentage}% match)</span>
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+        <span>No Relevant FAQ Found</span>
       </span>
     );
   };
