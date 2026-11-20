@@ -60,11 +60,11 @@ export const Hero: React.FC<HeroProps> = ({ faqs, chatStats, onNavigate, onSelec
           </button>
 
           <button
-            onClick={() => onNavigate('categories')}
+            onClick={() => onNavigate('features')}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750 transition-colors shadow-2xs"
           >
-            <BookOpen className="w-4 h-4 text-indigo-500" />
-            <span>Browse All FAQs ({totalFaqsCount})</span>
+            <Zap className="w-4 h-4 text-indigo-500" />
+            <span>Explore Features</span>
           </button>
         </div>
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, Trash2, Download, RefreshCw } from 'lucide-react';
+import { Send, Bot, Trash2, Download, RefreshCw, X, Sparkles } from 'lucide-react';
 import { ChatMessage as ChatMessageType } from '../types';
 import { ChatMessage } from './ChatMessage';
 
@@ -24,7 +24,7 @@ export const Chatbot: React.FC<ChatbotProps> = ({
 }) => {
   const [inputText, setInputText] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatScrollContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -37,8 +37,14 @@ export const Chatbot: React.FC<ChatbotProps> = ({
     }
   }, [initialQuestion, onClearInitialQuestion]);
 
+  // Smoothly scroll ONLY inside the chat container, preventing the outer webpage window from scrolling down
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (chatScrollContainerRef.current) {
+      chatScrollContainerRef.current.scrollTo({
+        top: chatScrollContainerRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
   }, [messages, isTyping]);
 
   const handleSubmit = (e?: React.FormEvent) => {
@@ -46,6 +52,7 @@ export const Chatbot: React.FC<ChatbotProps> = ({
     if (!inputText.trim() || isTyping) return;
     onSendMessage(inputText);
     setInputText('');
+    setTimeout(() => inputRef.current?.focus(), 50);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -58,6 +65,7 @@ export const Chatbot: React.FC<ChatbotProps> = ({
   const handleSuggestionClick = (questionText: string) => {
     onSendMessage(questionText);
     setInputText('');
+    setTimeout(() => inputRef.current?.focus(), 50);
   };
 
   const handleExportTranscript = () => {
@@ -99,12 +107,14 @@ export const Chatbot: React.FC<ChatbotProps> = ({
               <div>
                 <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
                   <span>FAQ Genius</span>
-                  <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400">
-                    NLP
+                  <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                    <Sparkles className="w-2.5 h-2.5" />
+                    NLP v1.2
                   </span>
                 </h3>
-                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                  Instant accurate answers
+                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Online & Ready • 48 FAQs Active
                 </p>
               </div>
             </div>
@@ -126,13 +136,13 @@ export const Chatbot: React.FC<ChatbotProps> = ({
                       onClearChat();
                       setConfirmClear(false);
                     }}
-                    className="px-2 py-1 rounded-md bg-rose-600 text-white font-semibold hover:bg-rose-700"
+                    className="px-2 py-1 rounded-md bg-rose-600 text-white font-semibold hover:bg-rose-700 transition-colors"
                   >
                     Clear
                   </button>
                   <button
                     onClick={() => setConfirmClear(false)}
-                    className="px-2 py-1 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+                    className="px-2 py-1 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
                   >
                     Cancel
                   </button>
@@ -149,8 +159,11 @@ export const Chatbot: React.FC<ChatbotProps> = ({
             </div>
           </div>
 
-          {/* Messages View */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          {/* Messages View - auto scrolls within this container only */}
+          <div
+            ref={chatScrollContainerRef}
+            className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4"
+          >
             {messages.map((message) => (
               <ChatMessage
                 key={message.id}
@@ -174,8 +187,6 @@ export const Chatbot: React.FC<ChatbotProps> = ({
                 </div>
               </div>
             )}
-
-            <div ref={messagesEndRef} />
           </div>
 
           {/* Quick Questions Bar */}
@@ -199,21 +210,36 @@ export const Chatbot: React.FC<ChatbotProps> = ({
             onSubmit={handleSubmit}
             className="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2"
           >
-            <input
-              ref={inputRef}
-              type="text"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask a question (e.g. 'How do I register?', 'Return policy', 'its ok')..."
-              className="flex-1 px-4 py-2.5 text-sm sm:text-base rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400"
-              maxLength={250}
-            />
+            <div className="relative flex-1">
+              <input
+                ref={inputRef}
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask a question (e.g. 'How do I register?', 'Return policy', 'My name is Naveen')..."
+                className="w-full pl-4 pr-9 py-2.5 text-sm sm:text-base rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400"
+                maxLength={250}
+              />
+              {inputText.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputText('');
+                    inputRef.current?.focus();
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                  aria-label="Clear input text"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
 
             <button
               type="submit"
               disabled={!inputText.trim() || isTyping}
-              className="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition-all flex-shrink-0"
               aria-label="Send"
             >
               {isTyping ? (
