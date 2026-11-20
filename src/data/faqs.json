@@ -1,0 +1,343 @@
+[
+  {
+    "id": "gen-01",
+    "category": "General Information",
+    "question": "What is FAQ Genius and how does it work?",
+    "answer": "FAQ Genius is an intelligent, automated FAQ assistant powered by Natural Language Processing (NLP). It analyzes the intent and semantic meaning of your inquiries using TF-IDF vectorization, cosine similarity, and fuzzy matching to provide accurate answers instantly without human delays.",
+    "keywords": ["faq genius", "overview", "what is", "about", "introduction", "how it works", "nlp", "ai assistant"]
+  },
+  {
+    "id": "gen-02",
+    "category": "General Information",
+    "question": "What are your customer support operating hours?",
+    "answer": "Our automated FAQ assistant is available 24/7, 365 days a year. For escalation to human support agents, our global team operates Monday through Friday from 8:00 AM to 8:00 PM EST, with 24/7 priority emergency on-call support for Enterprise subscribers.",
+    "keywords": ["hours", "support hours", "operation", "availability", "time", "weekend", "open", "working hours"]
+  },
+  {
+    "id": "gen-03",
+    "category": "General Information",
+    "question": "Where are your headquarters and corporate offices located?",
+    "answer": "Our global headquarters is based in San Francisco, California, with regional innovation hubs in New York, London, and Singapore to serve our international clientele seamlessly.",
+    "keywords": ["headquarters", "offices", "location", "address", "where located", "san francisco", "branches"]
+  },
+  {
+    "id": "gen-04",
+    "category": "General Information",
+    "question": "How do you ensure user data privacy and data protection?",
+    "answer": "We adhere to rigorous industry benchmarks including GDPR, CCPA, and SOC 2 Type II compliance. All chat sessions and customer data are encrypted both in transit (TLS 1.3) and at rest (AES-256). We never sell your personal information or use confidential data to train public models.",
+    "keywords": ["privacy", "data protection", "security", "gdpr", "ccpa", "confidentiality", "encryption", "policy"]
+  },
+  {
+    "id": "gen-05",
+    "category": "General Information",
+    "question": "What languages does FAQ Genius support?",
+    "answer": "Currently, our natural language engine is optimized for English, with preliminary semantic matching available in Spanish, French, and German. Full multilingual natural language processing for over 30 languages is in active development.",
+    "keywords": ["languages", "multilingual", "spanish", "french", "german", "translation", "english", "locale"]
+  },
+  {
+    "id": "gen-06",
+    "category": "General Information",
+    "question": "How can I speak directly with a human support representative?",
+    "answer": "If your inquiry requires personalized human assistance, you can submit a message through our Contact section on this website, or email support@faqgenius.example.com. Enterprise users can also initiate a live agent handoff directly inside the chat.",
+    "keywords": ["human agent", "talk to human", "representative", "contact person", "speak to someone", "customer care", "agent"]
+  },
+  {
+    "id": "gen-07",
+    "category": "General Information",
+    "question": "Is FAQ Genius open source or proprietary?",
+    "answer": "FAQ Genius features an open client-side architecture demonstrating modern client-side NLP (TF-IDF, cosine similarity, Fuse.js fuzzy search) which can be deployed statically on Netlify. Enterprise custom connectors and proprietary model integrations are available under commercial licenses.",
+    "keywords": ["open source", "license", "proprietary", "github", "source code", "commercial"]
+  },
+  {
+    "id": "gen-08",
+    "category": "General Information",
+    "question": "Can I integrate FAQ Genius with my own website or platform?",
+    "answer": "Yes! FAQ Genius can be embedded as a responsive floating widget, integrated via our JavaScript SDK, or linked through standard web components with zero backend dependencies required for client-side matching.",
+    "keywords": ["integrate", "embed", "widget", "website integration", "sdk", "api", "embeddable"]
+  },
+
+  {
+    "id": "acc-01",
+    "category": "Account and Registration",
+    "question": "How do I create a new account or register?",
+    "answer": "To register, click the 'Sign Up' button in the navigation header. Provide your full name, work email address, and a secure password. Alternatively, you can use Single Sign-On (SSO) with Google, GitHub, or Microsoft for one-click onboarding.",
+    "keywords": ["register", "create account", "sign up", "registration", "new user", "join", "enroll", "onboarding"]
+  },
+  {
+    "id": "acc-02",
+    "category": "Account and Registration",
+    "question": "How do I reset my forgotten password?",
+    "answer": "To reset your password, visit the Login page and click 'Forgot Password?'. Enter your registered email address and you will receive a secure password reset link within 2 minutes. For security, reset links expire after 30 minutes.",
+    "keywords": ["reset password", "forgot password", "password recovery", "change password", "cant login", "lost password"]
+  },
+  {
+    "id": "acc-03",
+    "category": "Account and Registration",
+    "question": "How can I enable Two-Factor Authentication (2FA)?",
+    "answer": "Navigate to Account Settings > Security > Two-Factor Authentication. Toggle 2FA to 'Enabled' and scan the QR code with your authenticator app (such as Google Authenticator, Authy, or 1Password). Save your backup emergency codes in a safe place.",
+    "keywords": ["2fa", "two-factor authentication", "mfa", "authenticator", "otp", "security verification", "login security"]
+  },
+  {
+    "id": "acc-04",
+    "category": "Account and Registration",
+    "question": "How can I update my registered email address?",
+    "answer": "Go to Account Settings > Profile > Email Address. Enter your new email address and current password for verification. We will send confirmation verification emails to both your old and new addresses to confirm the modification.",
+    "keywords": ["change email", "update email", "modify email", "email address", "profile email"]
+  },
+  {
+    "id": "acc-05",
+    "category": "Account and Registration",
+    "question": "How do I permanently delete my account and user data?",
+    "answer": "To delete your account, go to Account Settings > Privacy & Data > Delete Account. Confirm your identity and agree to the irreversible data erasure terms. In accordance with GDPR and CCPA, all personal data is permanently deleted within 14 business days.",
+    "keywords": ["delete account", "close account", "erase data", "remove profile", "cancel account", "gdpr deletion"]
+  },
+  {
+    "id": "acc-06",
+    "category": "Account and Registration",
+    "question": "Can I merge two separate accounts together?",
+    "answer": "Direct self-service account merging is currently restricted to prevent unauthorized data synchronization. However, our customer support team can assist in consolidating your licenses, history, and records once account ownership of both emails is verified.",
+    "keywords": ["merge accounts", "combine accounts", "multiple accounts", "transfer data", "unify"]
+  },
+  {
+    "id": "acc-07",
+    "category": "Account and Registration",
+    "question": "How do I change my display name and avatar?",
+    "answer": "Visit your Account Dashboard and click on 'Edit Profile'. From there, you can update your first and last name, display handle, job role, and upload a custom avatar (JPEG, PNG, or WebP up to 5MB).",
+    "keywords": ["display name", "avatar", "profile photo", "change name", "edit profile", "user details"]
+  },
+  {
+    "id": "acc-08",
+    "category": "Account and Registration",
+    "question": "Why is my account locked or suspended?",
+    "answer": "Accounts are automatically locked after five consecutive failed login attempts to safeguard against brute-force attacks. You can unlock your account by following the verification link sent to your email or contacting support.",
+    "keywords": ["account locked", "suspended", "locked out", "failed attempts", "access denied", "blocked"]
+  },
+
+  {
+    "id": "prod-01",
+    "category": "Products and Services",
+    "question": "What products and subscription tiers do you offer?",
+    "answer": "We offer three comprehensive tiers: Starter (free forever for individual developers with up to 100 FAQs), Professional ($29/month with advanced NLP matching, custom analytics, and unlimited FAQs), and Enterprise (custom pricing with dedicated support, SLA, and custom model training).",
+    "keywords": ["tiers", "plans", "pricing", "products", "services", "subscription", "starter", "professional", "enterprise"]
+  },
+  {
+    "id": "prod-02",
+    "category": "Products and Services",
+    "question": "Do you provide a free trial for premium features?",
+    "answer": "Yes! We offer a full-featured 14-day free trial of our Professional tier with no credit card required upfront. You get immediate access to advanced TF-IDF weighting, similarity scoring analytics, and custom intent tagging.",
+    "keywords": ["free trial", "trial period", "try for free", "demo", "test drive", "14 day trial"]
+  },
+  {
+    "id": "prod-03",
+    "category": "Products and Services",
+    "question": "Do you offer API access and developer documentation?",
+    "answer": "Yes, our REST and GraphQL APIs allow programmatic ingestion of FAQ collections, intent scoring, query telemetry, and automated synchronization with knowledge bases like Notion, Zendesk, and Confluence. Comprehensive API docs are available in our Developer Portal.",
+    "keywords": ["api", "developer documentation", "rest api", "graphql", "endpoints", "sdk", "webhooks"]
+  },
+  {
+    "id": "prod-04",
+    "category": "Products and Services",
+    "question": "Is there a dedicated mobile app available?",
+    "answer": "Our entire web application is built with responsive mobile-first Progressive Web App (PWA) architecture. You can install it on iOS or Android directly from Safari or Chrome for a native app experience, with dedicated native apps coming later this year.",
+    "keywords": ["mobile app", "ios", "android", "pwa", "smartphone", "tablet", "app store"]
+  },
+  {
+    "id": "prod-05",
+    "category": "Products and Services",
+    "question": "What are the minimum system requirements to run the platform?",
+    "answer": "FAQ Genius operates in any modern web browser that supports ES2020 and Web Standards, including Google Chrome, Mozilla Firefox, Apple Safari, and Microsoft Edge. No local plugins, downloads, or special hardware are required.",
+    "keywords": ["system requirements", "browser compatibility", "chrome", "firefox", "safari", "edge", "specs"]
+  },
+  {
+    "id": "prod-06",
+    "category": "Products and Services",
+    "question": "How can I submit feature requests or product suggestions?",
+    "answer": "We love community feedback! You can submit and upvote feature proposals on our public Product Roadmap portal or send ideas directly to product-feedback@faqgenius.example.com.",
+    "keywords": ["feature request", "suggestions", "feedback", "roadmap", "ideas", "proposals", "new feature"]
+  },
+  {
+    "id": "prod-07",
+    "category": "Products and Services",
+    "question": "Can FAQ Genius handle custom intents and complex domain vocabularies?",
+    "answer": "Yes! The NLP pipeline supports custom synonym tables, domain-specific stop words, weighted token importance, and Fuse.js fuzzy thresholds configured via JSON to adapt seamlessly to medical, legal, or technical terminologies.",
+    "keywords": ["custom intents", "vocabulary", "domain specific", "synonyms", "terminology", "nlp customization"]
+  },
+  {
+    "id": "prod-08",
+    "category": "Products and Services",
+    "question": "Do you provide custom training or onboarding for enterprise teams?",
+    "answer": "Enterprise subscriptions include dedicated onboarding managers, personalized live training webinars for your customer experience teams, and custom configuration reviews to optimize FAQ matching accuracy.",
+    "keywords": ["enterprise onboarding", "training", "customer success", "consulting", "webinar", "implementation"]
+  },
+
+  {
+    "id": "pay-01",
+    "category": "Payments and Billing",
+    "question": "What payment methods and currencies are supported?",
+    "answer": "We accept all major credit and debit cards (Visa, MasterCard, American Express, Discover), PayPal, Apple Pay, and Google Pay. Enterprise plans can also pay via wire transfer, ACH, or net-30 corporate invoicing in USD, EUR, GBP, CAD, and AUD.",
+    "keywords": ["payment methods", "credit card", "debit card", "paypal", "apple pay", "currency", "accepted payments"]
+  },
+  {
+    "id": "pay-02",
+    "category": "Payments and Billing",
+    "question": "How do I view, download, or print my invoices and receipts?",
+    "answer": "Invoices are automatically generated on each billing cycle. You can view, print, or download PDF receipts at any time under Account Settings > Billing & Invoices. We also email a copy directly to your billing email address.",
+    "keywords": ["invoices", "receipts", "billing history", "pdf invoice", "download receipt", "tax invoice", "statement"]
+  },
+  {
+    "id": "pay-03",
+    "category": "Payments and Billing",
+    "question": "Is there a discount for annual billing versus monthly billing?",
+    "answer": "Yes! When you select annual billing, you save 20% compared to monthly billing—equivalent to receiving nearly two and a half months completely free each year.",
+    "keywords": ["annual discount", "yearly billing", "savings", "discount", "save money", "annual plan"]
+  },
+  {
+    "id": "pay-04",
+    "category": "Payments and Billing",
+    "question": "How do I update my credit card or payment information?",
+    "answer": "Navigate to Account Settings > Billing > Payment Methods. Click 'Add New Payment Method', enter your updated card details, set it as default, and delete the obsolete card.",
+    "keywords": ["update credit card", "change payment", "update card", "expired card", "billing info"]
+  },
+  {
+    "id": "pay-05",
+    "category": "Payments and Billing",
+    "question": "What is your refund policy and how do I request a refund?",
+    "answer": "We offer a 30-day money-back guarantee for all new subscriptions. If you are not completely satisfied with our service, contact billing@faqgenius.example.com within 30 days of purchase and we will process a 100% refund without hassle.",
+    "keywords": ["refund policy", "money back", "request refund", "guarantee", "reimbursement", "cancel refund"]
+  },
+  {
+    "id": "pay-06",
+    "category": "Payments and Billing",
+    "question": "How do I cancel my subscription?",
+    "answer": "You can cancel your subscription at any time without penalty by navigating to Account Settings > Billing > Subscription Plan and clicking 'Cancel Subscription'. Your access will remain active until the end of your current prepaid billing term.",
+    "keywords": ["cancel subscription", "stop billing", "unsubscribe", "end plan", "terminate subscription"]
+  },
+  {
+    "id": "pay-07",
+    "category": "Payments and Billing",
+    "question": "Are sales taxes, VAT, or GST included in the prices?",
+    "answer": "Published prices exclude regional sales taxes and Value Added Tax (VAT). Applicable taxes are automatically calculated at checkout based on your country, state, or postal code. EU businesses with a valid VAT ID can enter it for reverse charge exemption.",
+    "keywords": ["vat", "sales tax", "gst", "taxes", "reverse charge", "eu vat", "tax exempt"]
+  },
+  {
+    "id": "pay-08",
+    "category": "Payments and Billing",
+    "question": "What happens if a recurring payment fails?",
+    "answer": "If an automated charge fails, we notify you immediately by email and attempt three automatic retries over a 7-day grace period. Your service remains active during this window while you update your payment information.",
+    "keywords": ["failed payment", "declined card", "grace period", "overdue", "payment retry"]
+  },
+
+  {
+    "id": "ord-01",
+    "category": "Orders and Delivery",
+    "question": "How can I track my order status?",
+    "answer": "Once your order has been dispatched, you will receive an email containing a real-time carrier tracking link. You can also monitor your shipment anytime by entering your Order ID and email address in our Order Tracking portal.",
+    "keywords": ["track order", "order status", "tracking number", "where is my package", "shipment tracking", "delivery status"]
+  },
+  {
+    "id": "ord-02",
+    "category": "Orders and Delivery",
+    "question": "What are your standard and expedited delivery times?",
+    "answer": "Standard domestic delivery takes 3 to 5 business days. Express 2-day delivery and Next-Day Priority delivery are available during checkout for urgent orders placed before 2:00 PM EST.",
+    "keywords": ["delivery time", "shipping speed", "how long", "standard shipping", "express shipping", "overnight", "eta"]
+  },
+  {
+    "id": "ord-03",
+    "category": "Orders and Delivery",
+    "question": "Do you ship internationally to countries worldwide?",
+    "answer": "Yes, we ship to over 120 countries worldwide via DHL Express and FedEx International. International transit times typically range from 5 to 10 business days depending on customs clearance.",
+    "keywords": ["international shipping", "worldwide delivery", "global shipping", "customs", "countries", "dhl", "fedex"]
+  },
+  {
+    "id": "ord-04",
+    "category": "Orders and Delivery",
+    "question": "Can I modify or change my shipping address after placing an order?",
+    "answer": "If your order has not yet been processed by our fulfillment warehouse (typically within 1 hour of placing the order), you can edit the shipping address under Order History > Modify Address or contact our emergency support team.",
+    "keywords": ["change address", "modify shipping", "wrong address", "update delivery address", "address correction"]
+  },
+  {
+    "id": "ord-05",
+    "category": "Orders and Delivery",
+    "question": "How do I cancel an existing order?",
+    "answer": "You can cancel any unfulfilled order directly from your Orders page by clicking 'Cancel Order'. If the order has already shipped, you can simply initiate a return once the package arrives.",
+    "keywords": ["cancel order", "stop order", "abort purchase", "cancellation", "order recall"]
+  },
+  {
+    "id": "ord-06",
+    "category": "Orders and Delivery",
+    "question": "What should I do if my items arrive damaged or missing?",
+    "answer": "If an item arrives damaged or missing, please contact support within 48 hours of delivery with photos of the damaged package and items. We will immediately dispatch a free replacement or issue a full refund.",
+    "keywords": ["damaged item", "broken package", "missing product", "lost package", "defect", "replacement"]
+  },
+  {
+    "id": "ord-07",
+    "category": "Orders and Delivery",
+    "question": "What is your return policy and how do returns work?",
+    "answer": "Our return policy allows eligible physical products to be returned within 30 days of delivery in their original packaging and unused condition. Return shipping labels are pre-paid for domestic returns, and refunds are issued within 5 days of receipt.",
+    "keywords": ["return policy", "return package", "return item", "how to return", "send back", "rma"]
+  },
+  {
+    "id": "ord-08",
+    "category": "Orders and Delivery",
+    "question": "How much does shipping cost and do you offer free shipping?",
+    "answer": "Standard domestic shipping is completely FREE on all orders over $50. Orders under $50 have a flat standard shipping rate of $4.99. Expedited and international shipping costs are calculated at checkout based on weight and destination.",
+    "keywords": ["shipping cost", "free shipping", "delivery fee", "shipping price", "shipping rate"]
+  },
+
+  {
+    "id": "tech-01",
+    "category": "Technical Support",
+    "question": "How do I troubleshoot login issues or authentication errors?",
+    "answer": "If you cannot log in, first verify your keyboard Caps Lock is off, check for spelling typos in your email, or reset your password. If the problem persists, try clearing your browser cookies and cache or test in an Incognito/Private window.",
+    "keywords": ["login issues", "troubleshoot login", "cannot log in", "auth error", "sign in problem", "credential error"]
+  },
+  {
+    "id": "tech-02",
+    "category": "Technical Support",
+    "question": "How do I clear my browser cache and cookies?",
+    "answer": "In Chrome, Edge, and Firefox, press Ctrl+Shift+Delete (or Cmd+Shift+Delete on macOS). Select 'Cached images and files' and 'Cookies', choose 'All time' as the time range, and click 'Clear data'. Then reload your page.",
+    "keywords": ["clear cache", "clear cookies", "browser cache", "hard refresh", "ctrl f5", "empty cache"]
+  },
+  {
+    "id": "tech-03",
+    "category": "Technical Support",
+    "question": "What should I do if I encounter an HTTP 404 or 500 error?",
+    "answer": "A 404 error indicates a page not found or broken URL; verify the address or return to the Home page. A 500 internal server error indicates a temporary service issue; check our status page, wait 2 minutes, and refresh. If it persists, report it to tech-support@faqgenius.example.com.",
+    "keywords": ["404 error", "500 error", "server error", "not found", "internal error", "http error", "bad gateway"]
+  },
+  {
+    "id": "tech-04",
+    "category": "Technical Support",
+    "question": "How do I report a software bug or system outage?",
+    "answer": "To report a bug, click 'Contact' or submit an issue on our GitHub repository. Please include your browser version, operating system, screenshots, and exact steps to reproduce the issue so our engineering team can swiftly resolve it.",
+    "keywords": ["report bug", "system outage", "software bug", "glitch", "crash", "error report", "down"]
+  },
+  {
+    "id": "tech-05",
+    "category": "Technical Support",
+    "question": "How can I export or download all my personal and chat data?",
+    "answer": "You can export all your chat history and account settings at any time directly in JSON or CSV format by going to Settings > Data Export > Download Archive. Your export bundle will be prepared and downloaded immediately.",
+    "keywords": ["export data", "download data", "backup chat", "json export", "data archive", "data privacy"]
+  },
+  {
+    "id": "tech-06",
+    "category": "Technical Support",
+    "question": "How do webhooks and event listeners work in FAQ Genius?",
+    "answer": "You can configure HTTP POST webhooks under Settings > Webhooks to receive real-time notifications for events like 'query.unanswered', 'feedback.received', and 'chat.completed'. Payloads are delivered with cryptographic HMAC signatures for verification.",
+    "keywords": ["webhooks", "event listeners", "http post", "payload", "hmac", "integrations", "real-time events"]
+  },
+  {
+    "id": "tech-07",
+    "category": "Technical Support",
+    "question": "Why is the website loading slowly or lagging?",
+    "answer": "Slow performance is often caused by unstable internet connectivity, aggressive ad-blocking browser extensions, or low device memory. Try disabling third-party script blockers or test in an alternate browser with hardware acceleration enabled.",
+    "keywords": ["slow loading", "lagging", "performance", "speed", "page freeze", "loading issue", "slow response"]
+  },
+  {
+    "id": "tech-08",
+    "category": "Technical Support",
+    "question": "How does the client-side NLP matching engine handle typos?",
+    "answer": "Our matching engine combines exact tokenized TF-IDF vectors with Fuse.js Bitap fuzzy search algorithms. This dual-pipeline calculates Levenshtein distance thresholds, allowing the system to recognize intended questions even with typos, omissions, or transposition errors.",
+    "keywords": ["typos", "fuzzy matching", "misspelling", "nlp engine", "fuse js", "levenshtein", "spelling errors"]
+  }
+]
