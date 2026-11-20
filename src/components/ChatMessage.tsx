@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bot, User, ThumbsUp, ThumbsDown, Copy, Check, Sparkles, AlertCircle, HelpCircle } from 'lucide-react';
+import { Bot, User, ThumbsUp, ThumbsDown, Copy, Check, Sparkles } from 'lucide-react';
 import { ChatMessage as ChatMessageType } from '../types';
 
 interface ChatMessageProps {
@@ -22,61 +22,51 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Format match badge text & style
+  // Format subtle, clean match badge
   const renderBadge = () => {
-    if (!isBot || !message.matchMethod) return null;
-
-    if (message.matchMethod === 'fallback') {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800">
-          <AlertCircle className="w-3 h-3" />
-          <span>Low Similarity Fallback</span>
-        </span>
-      );
-    }
+    if (!isBot || !message.matchMethod || message.matchMethod === 'fallback') return null;
 
     if (message.matchMethod === 'intent') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-400 border border-purple-200/80 dark:border-purple-800">
-          <Sparkles className="w-3 h-3" />
-          <span>Intent Recognized</span>
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+          <Sparkles className="w-2.5 h-2.5" />
+          <span>Assistant</span>
         </span>
       );
     }
 
     const percentage = message.matchScore ? Math.round(message.matchScore * 100) : 95;
-    const label = message.matchMethod === 'exact' ? 'Exact Match' : `${message.matchMethod.toUpperCase()} (${percentage}%)`;
 
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800">
-        <Sparkles className="w-3 h-3 text-indigo-500" />
-        <span>{label}</span>
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
+        <Sparkles className="w-2.5 h-2.5" />
+        <span>Verified FAQ ({percentage}% match)</span>
       </span>
     );
   };
 
   return (
-    <div className={`flex gap-3 sm:gap-4 ${isBot ? 'justify-start' : 'justify-end'} group`}>
+    <div className={`flex gap-3 ${isBot ? 'justify-start' : 'justify-end'}`}>
       {/* Bot Avatar */}
       {isBot && (
-        <div className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 mt-1">
-          <Bot className="w-5 h-5" />
+        <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs mt-0.5">
+          <Bot className="w-4 h-4" />
         </div>
       )}
 
       {/* Message Content Container */}
-      <div className={`max-w-[85%] sm:max-w-[78%] space-y-2 ${isBot ? 'text-left' : 'text-right'}`}>
+      <div className={`max-w-[85%] sm:max-w-[75%] space-y-2 ${isBot ? 'text-left' : 'text-right'}`}>
         {/* Message Bubble */}
         <div
-          className={`relative px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-sm leading-relaxed text-sm sm:text-base ${
+          className={`relative px-4 py-3 rounded-2xl leading-relaxed text-sm ${
             isBot
-              ? 'bg-white dark:bg-slate-800/95 text-slate-800 dark:text-slate-100 rounded-tl-sm border border-slate-200 dark:border-slate-700/80'
-              : 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-tr-sm ml-auto font-medium'
+              ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-sm border border-slate-200/80 dark:border-slate-700 shadow-2xs'
+              : 'bg-indigo-600 text-white rounded-tr-sm ml-auto font-medium shadow-xs'
           }`}
         >
-          {/* Top metadata for Bot: Match Tag */}
+          {/* Subtle Tag */}
           {isBot && renderBadge() && (
-            <div className="mb-2 flex items-center gap-2">
+            <div className="mb-1.5 flex items-center">
               {renderBadge()}
             </div>
           )}
@@ -84,79 +74,75 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           {/* Body Text */}
           <div className="whitespace-pre-wrap">{message.text}</div>
 
-          {/* Bottom Bar: Timestamp and Actions */}
+          {/* Bottom Bar: Timestamp, Copy, and Feedback */}
           <div
-            className={`mt-2.5 flex items-center gap-3 text-xs ${
+            className={`mt-2 flex items-center gap-3 text-xs ${
               isBot ? 'text-slate-400 dark:text-slate-500' : 'text-indigo-200 justify-end'
             }`}
           >
             <span>{message.timestamp}</span>
 
-            {/* Copy button for bot response */}
             {isBot && (
               <button
                 onClick={handleCopy}
-                title="Copy answer"
                 className="inline-flex items-center gap-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                title="Copy answer"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
-                    <span className="text-[11px] text-emerald-500 font-medium">Copied!</span>
+                    <Check className="w-3 h-3 text-emerald-500" />
+                    <span className="text-[11px] text-emerald-500">Copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-3 h-3" />
                     <span className="text-[11px]">Copy</span>
                   </>
                 )}
               </button>
             )}
 
-            {/* Helpful / Not Helpful Feedback */}
             {isBot && (
-              <div className="flex items-center gap-1.5 ml-auto pl-2 border-l border-slate-200 dark:border-slate-700">
-                <span className="text-[11px] text-slate-400 dark:text-slate-500 hidden sm:inline">Helpful?</span>
+              <div className="flex items-center gap-1 ml-auto pl-2">
                 <button
                   onClick={() => onFeedback(message.id, 'helpful')}
-                  title="Mark as helpful"
+                  title="Helpful"
                   className={`p-1 rounded transition-colors ${
                     message.feedback === 'helpful'
-                      ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60'
-                      : 'text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50'
+                      : 'text-slate-400 hover:text-emerald-600'
                   }`}
                 >
-                  <ThumbsUp className="w-3.5 h-3.5" />
+                  <ThumbsUp className="w-3 h-3" />
                 </button>
                 <button
                   onClick={() => onFeedback(message.id, 'unhelpful')}
-                  title="Mark as not helpful"
+                  title="Not helpful"
                   className={`p-1 rounded transition-colors ${
                     message.feedback === 'unhelpful'
-                      ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60'
-                      : 'text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      ? 'text-rose-600 bg-rose-50 dark:bg-rose-950/50'
+                      : 'text-slate-400 hover:text-rose-600'
                   }`}
                 >
-                  <ThumbsDown className="w-3.5 h-3.5" />
+                  <ThumbsDown className="w-3 h-3" />
                 </button>
               </div>
             )}
           </div>
         </div>
 
-        {/* Suggested Questions Pills (If Provided) */}
+        {/* Suggested Questions Pills */}
         {isBot && message.suggestions && message.suggestions.length > 0 && (
-          <div className="pt-1 space-y-1.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">
-              <HelpCircle className="w-3 h-3 text-indigo-500" />
-              <span>Suggested Related Questions:</span>
-            </div>
+          <div className="pt-0.5 space-y-1">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Suggested questions:
+            </p>
             <div className="flex flex-wrap gap-1.5">
               {message.suggestions.map((suggestion, idx) => (
                 <button
                   key={idx}
                   onClick={() => onSelectSuggestion(suggestion)}
-                  className="text-left text-xs px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 hover:border-indigo-400 transition-all font-medium"
+                  className="text-left text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 dark:bg-slate-850 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700/60 transition-colors"
                 >
                   {suggestion}
                 </button>
@@ -168,8 +154,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
       {/* User Avatar */}
       {!isBot && (
-        <div className="flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shadow-sm mt-1">
-          <User className="w-5 h-5" />
+        <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shadow-xs mt-0.5">
+          <User className="w-4 h-4" />
         </div>
       )}
     </div>

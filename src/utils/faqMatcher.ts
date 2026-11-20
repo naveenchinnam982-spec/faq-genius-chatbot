@@ -10,9 +10,9 @@ export class FAQMatcherEngine {
   private faqs: FAQItem[];
   private vectorizer: TfidfVectorizer;
   private fuse: Fuse<FAQItem>;
-  private similarityThreshold: number = 0.32;
+  private similarityThreshold: number = 0.20;
 
-  constructor(faqs: FAQItem[] = faqsData as FAQItem[], threshold: number = 0.32) {
+  constructor(faqs: FAQItem[] = faqsData as FAQItem[], threshold: number = 0.20) {
     this.faqs = faqs;
     this.similarityThreshold = threshold;
     this.vectorizer = new TfidfVectorizer();
