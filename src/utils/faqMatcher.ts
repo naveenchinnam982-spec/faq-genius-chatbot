@@ -4,6 +4,7 @@ import { preprocessText } from './preprocessText';
 import { TfidfVectorizer } from './tfidf';
 import { calculateCosineSimilarity } from './cosineSimilarity';
 import { matchIntent } from './intentMatcher';
+import { findClosestWord } from './levenshtein';
 import faqsData from '../data/faqs.json';
 
 export const HIGH_CONFIDENCE_THRESHOLD = 0.75;
@@ -14,16 +15,20 @@ export class FAQMatcherEngine {
   private vectorizer: TfidfVectorizer;
   private fuseQuestions: Fuse<FAQItem>;
   private fuseKeywords: Fuse<{ faqId: string; keyword: string }>;
+  private rawVocabulary: Set<string>;
 
   constructor(faqs: FAQItem[] = faqsData as FAQItem[]) {
     this.faqs = faqs;
     this.vectorizer = new TfidfVectorizer();
+    this.rawVocabulary = new Set<string>();
 
-    // Prepare corpus for TF-IDF
-    const corpus = this.faqs.map((faq) => ({
-      id: faq.id,
-      text: `${faq.question} ${faq.keywords.join(' ')} ${faq.category}`,
-    }));
+    // Prepare corpus for TF-IDF and build raw vocabulary for Levenshtein typo correction
+    const corpus = this.faqs.map((faq) => {
+      const text = `${faq.question} ${faq.keywords.join(' ')} ${faq.category}`;
+      const words = text.toLowerCase().replace(/[^\w\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 3);
+      words.forEach((w) => this.rawVocabulary.add(w));
+      return { id: faq.id, text };
+    });
     this.vectorizer.fit(corpus);
 
     // Fuse.js for questions
@@ -88,8 +93,21 @@ export class FAQMatcherEngine {
       };
     }
 
-    // Step 2: NLP Preprocessing
-    const preprocessed = preprocessText(trimmed);
+    // Step 2: Typo Recovery using Levenshtein Distance & NLP Preprocessing
+    let hasTypos = false;
+    const rawWords = trimmed.toLowerCase().replace(/[^\w\s]/g, ' ').split(/\s+/).filter(Boolean);
+    const correctedWords = rawWords.map((w) => {
+      if (this.rawVocabulary.has(w) || w.length < 3) return w;
+      const match = findClosestWord(w, this.rawVocabulary, w.length <= 4 ? 1 : 2);
+      if (match && match.similarity >= 0.70) {
+        hasTypos = true;
+        return match.match;
+      }
+      return w;
+    });
+
+    const effectiveQueryStr = hasTypos ? correctedWords.join(' ') : trimmed;
+    const preprocessed = preprocessText(effectiveQueryStr);
     const queryTokens = preprocessed.normalizedTokens;
 
     // Reject empty token queries (e.g. only punctuation or meaningless chars)
@@ -97,14 +115,13 @@ export class FAQMatcherEngine {
       return this.createFallbackResult();
     }
 
-    // Step 3: Exact Normalized String Match check
-    const queryNormalizedStr = queryTokens.join(' ');
+    // Step 3: Exact Question Match check (case-insensitive, trimmed, punctuation-cleaned)
+    const cleanExactStr = (s: string) =>
+      s.toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
+    const cleanedQuery = cleanExactStr(trimmed);
+
     for (const faq of this.faqs) {
-      const faqProcessed = preprocessText(faq.question);
-      if (
-        faq.question.toLowerCase().trim() === trimmed.toLowerCase() ||
-        faqProcessed.normalizedTokens.join(' ') === queryNormalizedStr
-      ) {
+      if (cleanExactStr(faq.question) === cleanedQuery) {
         return {
           faq,
           score: 1.0,
@@ -116,7 +133,7 @@ export class FAQMatcherEngine {
     }
 
     // Step 4: Multi-Signal Hybrid Scoring
-    const queryVector = this.vectorizer.transform(trimmed);
+    const queryVector = this.vectorizer.transform(effectiveQueryStr);
     const queryTokenSet = new Set(queryTokens);
 
     // Fuse.js fuzzy searches
@@ -205,18 +222,34 @@ export class FAQMatcherEngine {
 
       // Order Tracking Intent
       if (
-        (queryTokenSet.has('track') && queryTokenSet.has('order')) ||
-        (queryTokenSet.has('order') && (queryTokenSet.has('ship') || trimmed.toLowerCase().includes('where') || trimmed.toLowerCase().includes('status')))
+        (queryTokenSet.has('track') && (queryTokenSet.has('order') || queryTokenSet.has('packag'))) ||
+        (queryTokenSet.has('order') && (queryTokenSet.has('ship') || queryTokenSet.has('packag') || trimmed.toLowerCase().includes('where') || trimmed.toLowerCase().includes('status')))
       ) {
         if (faq.id === 'ord-01') domainBoost += 0.35;
       }
 
+      // Subscription Cancellation Intent
+      if (
+        queryTokenSet.has('cancel') &&
+        (queryTokenSet.has('subscript') || queryTokenSet.has('tier') || queryTokenSet.has('plan'))
+      ) {
+        if (faq.id === 'pay-06') domainBoost += 0.35;
+      }
+
       // Return Policy Intent
       if (
-        queryTokenSet.has('return') ||
-        (queryTokenSet.has('refund') && (queryTokenSet.has('item') || queryTokenSet.has('policy') || queryTokenSet.has('product')))
+        queryTokenSet.has('return')
       ) {
         if (faq.id === 'ord-07') domainBoost += 0.35;
+      }
+
+      // Refund Policy Intent
+      if (
+        queryTokenSet.has('refund') ||
+        trimmed.toLowerCase().includes('refund') ||
+        trimmed.toLowerCase().includes('money back')
+      ) {
+        if (faq.id === 'pay-05') domainBoost += 0.35;
       }
 
       // Password Reset Intent
@@ -233,7 +266,7 @@ export class FAQMatcherEngine {
 
       // Bonus for high query coverage + high TF-IDF
       if (queryCoverage >= 0.70 && tfidfSim >= 0.30) {
-        composite = Math.min(1.0, composite + 0.15);
+        composite += 0.10;
       }
 
       // Penalty if query coverage is low and no domain intent was triggered
@@ -241,12 +274,19 @@ export class FAQMatcherEngine {
         composite = composite * 0.40;
       }
 
-      const finalScore = Math.min(1.0, Math.round(composite * 100) / 100);
+      // Genuine scoring: never display fake 100% for non-exact queries.
+      // Cap semantic matches at 0.95 (and typo/fuzzy matches at 0.90)
+      const maxAllowedScore = (hasTypos || (bestFuzzy > tfidfSim && queryCoverage < 0.60)) ? 0.90 : 0.95;
+      const finalScore = Math.min(maxAllowedScore, Math.round(composite * 100) / 100);
+
+      const method = hasTypos
+        ? ('fuzzy' as const)
+        : (tfidfSim >= bestFuzzy ? ('tfidf' as const) : ('fuzzy' as const));
 
       return {
         faq,
         score: finalScore,
-        method: tfidfSim >= bestFuzzy ? ('tfidf' as const) : ('fuzzy' as const),
+        method,
       };
     });
 

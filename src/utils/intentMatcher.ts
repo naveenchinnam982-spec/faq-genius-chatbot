@@ -143,13 +143,15 @@ export function matchIntent(rawText: string): IntentMatchResult {
 
   // 6. Casual Acknowledgments ("its ok", "ok", "okay", "cool", "got it")
   const acknowledgmentPatterns = [
-    'its ok', 'it is ok', 'ok', 'okay', 'okk', 'k', 'alright', 'all right',
+    'its ok', 'it is ok', 'it ok', 'its okay', 'it is okay', 'thats ok', 'that is ok',
+    'thats okay', 'that is okay', 'its fine', 'it is fine', 'thats fine', 'that is fine',
+    'ok', 'okay', 'okk', 'k', 'alright', 'all right', 'alrite',
     'cool', 'got it', 'understood', 'sure', 'fine', 'no problem', 'np',
     'sounds good', 'great', 'awesome', 'perfect', 'nice', 'good'
   ];
   if (
     acknowledgmentPatterns.includes(cleaned) ||
-    (/^(its ok|it is ok|ok|okay|alright|cool|got it|sounds good)\b/i.test(cleaned) && cleaned.split(' ').length <= 3)
+    (/^(its ok|it is ok|its okay|it is okay|thats ok|that is ok|ok|okay|alright|cool|got it|sounds good)\b/i.test(cleaned) && cleaned.split(' ').length <= 3)
   ) {
     return {
       isIntent: true,
