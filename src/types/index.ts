@@ -18,6 +18,28 @@ export interface ChatMessage {
   feedback?: 'helpful' | 'unhelpful' | null;
 }
 
+export type FAQIntentCategory =
+  | 'greeting'
+  | 'general_information'
+  | 'registration_account'
+  | 'login_authentication'
+  | 'payment_billing'
+  | 'orders_tracking'
+  | 'delivery_shipping'
+  | 'returns_refunds'
+  | 'technical_support'
+  | 'privacy_security'
+  | 'follow_up'
+  | 'unknown_unrelated';
+
+export interface ConversationContext {
+  lastFaqId?: string;
+  lastCategory?: string;
+  lastIntent?: FAQIntentCategory;
+  lastQuery?: string;
+  history?: Array<{ role: 'user' | 'bot'; text: string; faqId?: string }>;
+}
+
 export interface MatchResult {
   faq: FAQItem | null;
   score: number;
@@ -25,6 +47,8 @@ export interface MatchResult {
   replyText: string;
   suggestions: string[];
   matchedKeywords?: string[];
+  intentCategory?: FAQIntentCategory;
+  isFollowUp?: boolean;
 }
 
 export type CategoryName =

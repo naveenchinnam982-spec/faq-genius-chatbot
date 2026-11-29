@@ -1,9 +1,9 @@
 import Fuse from 'fuse.js';
-import { FAQItem, MatchResult } from '../types';
+import { FAQItem, MatchResult, ConversationContext } from '../types';
 import { preprocessText } from './preprocessText';
 import { TfidfVectorizer } from './tfidf';
 import { calculateCosineSimilarity } from './cosineSimilarity';
-import { matchIntent } from './intentMatcher';
+import { matchIntent, detectGeneralCategory } from './intentMatcher';
 import { findClosestWord } from './levenshtein';
 import faqsData from '../data/faqs.json';
 
@@ -63,13 +63,13 @@ export class FAQMatcherEngine {
 
   /**
    * Main Question Matching Pipeline:
-   * 1. Detect Conversational Intent (Greetings, Introductions, Gratitude, Farewells, Help)
-   * 2. Preprocess & Normalize User Query (Tokens, Stemming, Stop-word removal)
-   * 3. Exact Question Matching
+   * 1. Detect Conversational & Contextual Follow-Up Intent
+   * 2. Typo Recovery via Levenshtein Distance & NLP Preprocessing
+   * 3. Exact & Short Question Matching
    * 4. Multi-Signal Hybrid Scoring (TF-IDF Cosine Similarity + Token Coverage + Fuse.js + Domain Anchor Boost)
-   * 5. Strict Relevance Check & Confidence Thresholding (>= 55% needed, otherwise fallback)
+   * 5. Strict Relevance Check & Calibrated Confidence Thresholding (>= 55% needed, otherwise fallback)
    */
-  public matchQuestion(query: string): MatchResult {
+  public matchQuestion(query: string, context?: ConversationContext): MatchResult {
     const trimmed = query.trim();
     if (!trimmed) {
       return {
@@ -78,18 +78,32 @@ export class FAQMatcherEngine {
         method: 'fallback',
         replyText: "Please ask a question so I can assist you.",
         suggestions: this.getPopularSuggestions(3),
+        intentCategory: 'unknown_unrelated',
       };
     }
 
-    // Step 1: Conversational Intent Handler
-    const intent = matchIntent(trimmed);
+    // Step 1: Conversational & Follow-Up Intent Handler
+    const intent = matchIntent(trimmed, context);
     if (intent.isIntent && intent.response) {
+      if (intent.isFollowUp && intent.resolvedFaq) {
+        return {
+          faq: intent.resolvedFaq,
+          score: 0.92,
+          method: 'intent',
+          replyText: intent.response,
+          suggestions: intent.suggestedQuestions || this.getRelatedQuestions(intent.resolvedFaq.id, intent.resolvedFaq.category, 3),
+          intentCategory: 'follow_up',
+          isFollowUp: true,
+        };
+      }
+
       return {
         faq: null,
         score: 1.0,
         method: 'intent',
         replyText: intent.response,
         suggestions: intent.suggestedQuestions || this.getPopularSuggestions(3),
+        intentCategory: intent.intentCategory,
       };
     }
 
@@ -128,7 +142,60 @@ export class FAQMatcherEngine {
           method: 'exact',
           replyText: faq.answer,
           suggestions: this.getRelatedQuestions(faq.id, faq.category, 3),
+          intentCategory: detectGeneralCategory(cleanedQuery),
         };
+      }
+    }
+
+    // Step 3B: Short Question Direct Canonical Mapping
+    const detectedIntent = detectGeneralCategory(cleanedQuery);
+    if (queryTokens.length <= 2) {
+      const shortQuery = cleanExactStr(trimmed);
+      const shortMap: Record<string, string> = {
+        'registration': 'acc-01',
+        'register': 'acc-01',
+        'sign up': 'acc-01',
+        'signup': 'acc-01',
+        'refund': 'pay-05',
+        'refund policy': 'pay-05',
+        'order status': 'ord-01',
+        'track order': 'ord-01',
+        'tracking': 'ord-01',
+        'password': 'acc-02',
+        'forgot password': 'acc-02',
+        'password reset': 'acc-02',
+        'payment': 'pay-01',
+        'payments': 'pay-01',
+        'payment methods': 'pay-01',
+        'return policy': 'ord-07',
+        'returns': 'ord-07',
+        'delivery': 'ord-02',
+        'shipping': 'ord-02',
+        'pricing': 'prod-01',
+        'pricing options': 'prod-01',
+        'pricing option': 'prod-01',
+        'pricing plans': 'prod-01',
+        'plans': 'prod-01',
+        'subscription tiers': 'prod-01',
+        'subscription': 'prod-01',
+        'free trial': 'prod-02',
+        'support': 'gen-02',
+        'customer support': 'gen-02',
+      };
+
+      const matchedId = shortMap[shortQuery];
+      if (matchedId) {
+        const shortFaq = this.faqs.find((f) => f.id === matchedId);
+        if (shortFaq) {
+          return {
+            faq: shortFaq,
+            score: 0.92,
+            method: 'tfidf',
+            replyText: shortFaq.answer,
+            suggestions: this.getRelatedQuestions(shortFaq.id, shortFaq.category, 3),
+            intentCategory: detectedIntent,
+          };
+        }
       }
     }
 
@@ -196,6 +263,11 @@ export class FAQMatcherEngine {
       // Domain-specific Intent Anchor Boosts
       let domainBoost = 0;
 
+      // Contextual Category Affinity Boost
+      if (context?.lastCategory && faq.category === context.lastCategory && matchedCount > 0) {
+        domainBoost += 0.08;
+      }
+
       // Account / Registration Intent
       if (
         queryTokenSet.has('regist') ||
@@ -222,7 +294,7 @@ export class FAQMatcherEngine {
 
       // Order Tracking Intent
       if (
-        (queryTokenSet.has('track') && (queryTokenSet.has('order') || queryTokenSet.has('packag'))) ||
+        (queryTokenSet.has('track') && (queryTokenSet.has('order') || queryTokenSet.has('packag') || queryTokenSet.has('ship'))) ||
         (queryTokenSet.has('order') && (queryTokenSet.has('ship') || queryTokenSet.has('packag') || trimmed.toLowerCase().includes('where') || trimmed.toLowerCase().includes('status')))
       ) {
         if (faq.id === 'ord-01') domainBoost += 0.35;
@@ -238,7 +310,10 @@ export class FAQMatcherEngine {
 
       // Return Policy Intent
       if (
-        queryTokenSet.has('return')
+        queryTokenSet.has('return') ||
+        trimmed.toLowerCase().includes('send back') ||
+        trimmed.toLowerCase().includes('days do i have to return') ||
+        trimmed.toLowerCase().includes('product return')
       ) {
         if (faq.id === 'ord-07') domainBoost += 0.35;
       }
@@ -250,6 +325,34 @@ export class FAQMatcherEngine {
         trimmed.toLowerCase().includes('money back')
       ) {
         if (faq.id === 'pay-05') domainBoost += 0.35;
+      }
+
+      // Annual Billing / Discount Intent
+      if (
+        (queryTokenSet.has('annual') && (queryTokenSet.has('discount') || queryTokenSet.has('bill') || queryTokenSet.has('pay'))) ||
+        trimmed.toLowerCase().includes('annual discount') ||
+        trimmed.toLowerCase().includes('year upfront') ||
+        trimmed.toLowerCase().includes('full year')
+      ) {
+        if (faq.id === 'pay-03') domainBoost += 0.35;
+      }
+
+      // Permanent Account Deletion / GDPR Erase Intent
+      if (
+        (queryTokenSet.has('erase') || trimmed.toLowerCase().includes('erase') || trimmed.toLowerCase().includes('delete my account') || trimmed.toLowerCase().includes('permanently delete')) &&
+        (queryTokenSet.has('account') || queryTokenSet.has('data') || queryTokenSet.has('person'))
+      ) {
+        if (faq.id === 'acc-05') domainBoost += 0.35;
+      }
+
+      // Pricing & Subscription Tiers Intent
+      if (
+        (queryTokenSet.has('price') && !trimmed.toLowerCase().includes('shipping cost')) ||
+        trimmed.toLowerCase().includes('pricing') ||
+        trimmed.toLowerCase().includes('subscription tier') ||
+        trimmed.toLowerCase().includes('subscription plan')
+      ) {
+        if (faq.id === 'prod-01') domainBoost += 0.35;
       }
 
       // Password Reset Intent
@@ -270,8 +373,16 @@ export class FAQMatcherEngine {
       }
 
       // Penalty if query coverage is low and no domain intent was triggered
-      if (queryCoverage < 0.35 && domainBoost === 0) {
-        composite = composite * 0.40;
+      // For short queries (< 6 tokens), require queryCoverage >= 0.35
+      // For long natural language queries (>= 6 tokens), avoid penalizing if multiple salient domain tokens or TF-IDF matched
+      if (queryTokens.length < 6) {
+        if (queryCoverage < 0.35 && domainBoost === 0) {
+          composite = composite * 0.40;
+        }
+      } else {
+        if (matchedCount < 2 && domainBoost === 0 && tfidfSim < 0.15) {
+          composite = composite * 0.40;
+        }
       }
 
       // Genuine scoring: never display fake 100% for non-exact queries.
@@ -293,11 +404,11 @@ export class FAQMatcherEngine {
     scoredCandidates.sort((a, b) => b.score - a.score);
     const topCandidate = scoredCandidates[0];
 
-    // Step 5: Strict Relevance Check & Confidence Thresholding
+    // Step 5: Strict Relevance Check & Calibrated Confidence Thresholding
     // Required behavior:
     // >= 75%: High-confidence match (Verified FAQ)
     // 55% - 74%: Medium-confidence match (Possible FAQ Match)
-    // Below 55%: Reject & return fallback
+    // Below 55%: Reject & return calibrated fallback
     if (topCandidate && topCandidate.score >= MEDIUM_CONFIDENCE_THRESHOLD) {
       // Find top related suggestions
       const suggestions = scoredCandidates
@@ -318,23 +429,25 @@ export class FAQMatcherEngine {
         replyText: topCandidate.faq.answer,
         suggestions: finalSuggestions,
         matchedKeywords: Array.from(queryTokenSet),
+        intentCategory: detectedIntent,
       };
     }
 
-    // Below 55% confidence: reject and return exact fallback requested
+    // Below 55% confidence: reject and return calibrated fallback requested
     return this.createFallbackResult();
   }
 
   /**
-   * Standard fallback response when no relevant FAQ passes the strict confidence threshold
+   * Calibrated fallback response when no relevant FAQ passes the strict confidence threshold
    */
   private createFallbackResult(): MatchResult {
     return {
       faq: null,
       score: 0,
       method: 'fallback',
-      replyText: "I'm sorry, I couldn't find a relevant answer in my FAQ database. Please try asking about accounts, registration, payments, orders, delivery, or technical support.",
+      replyText: "I'm sorry, I couldn't find a sufficiently relevant answer in my FAQ database. Could you please rephrase your question or choose one of the suggested topics?",
       suggestions: this.getPopularSuggestions(3),
+      intentCategory: 'unknown_unrelated',
     };
   }
 

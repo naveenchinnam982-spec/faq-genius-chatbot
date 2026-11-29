@@ -1,18 +1,19 @@
-// Common stop words list for English (excluding key interrogatives that indicate user query intent like 'where')
+// Common stop words list for English (excluding key interrogatives and negations like 'not', 'never', 'cannot', 'where')
 export const STOP_WORDS = new Set([
-  'a', 'about', 'above', 'after', 'again', 'against', 'all', 'am', 'an', 'and', 'any', 'are', 'aren\'t', 'as', 'at',
+  'a', 'about', 'above', 'after', 'again', 'against', 'all', 'am', 'an', 'and', 'any', 'are', 'as', 'at',
   'be', 'because', 'been', 'before', 'being', 'below', 'between', 'both', 'but', 'by',
-  'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'did', 'didn\'t', 'do', 'does', 'doesn\'t', 'doing', 'don\'t', 'down', 'during',
-  'each', 'few', 'for', 'from', 'further', 'had', 'hadn\'t', 'has', 'hasn\'t', 'have', 'haven\'t', 'having', 'he', 'he\'d', 'he\'ll', 'he\'s', 'her', 'here', 'here\'s', 'hers', 'herself', 'him', 'himself', 'his', 'how', 'how\'s',
-  'i', 'i\'d', 'i\'ll', 'i\'m', 'i\'ve', 'if', 'in', 'into', 'is', 'isn\'t', 'it', 'it\'s', 'its', 'itself',
-  'let\'s', 'me', 'more', 'most', 'mustn\'t', 'my', 'myself',
-  'no', 'nor', 'not', 'of', 'off', 'on', 'once', 'only', 'or', 'other', 'ought', 'our', 'ours', 'ourselves', 'out', 'over', 'own',
-  'same', 'shan\'t', 'she', 'she\'d', 'she\'ll', 'she\'s', 'should', 'shouldn\'t', 'so', 'some', 'such',
+  'can', 'could', 'did', 'do', 'does', 'doing', 'down', 'during',
+  'each', 'few', 'for', 'from', 'further', 'had', 'has', 'have', 'having', 'he', 'he\'d', 'he\'ll', 'he\'s', 'her', 'here', 'here\'s', 'hers', 'herself', 'him', 'himself', 'his', 'how', 'how\'s',
+  'i', 'i\'d', 'i\'ll', 'i\'m', 'i\'ve', 'if', 'in', 'into', 'is', 'it', 'it\'s', 'its', 'itself',
+  'let\'s', 'me', 'more', 'most', 'my', 'myself',
+  'of', 'off', 'on', 'once', 'only', 'or', 'other', 'ought', 'our', 'ours', 'ourselves', 'out', 'over', 'own',
+  'same', 'she', 'she\'d', 'she\'ll', 'she\'s', 'should', 'so', 'some', 'such',
   'than', 'that', 'that\'s', 'the', 'their', 'theirs', 'them', 'themselves', 'then', 'there', 'there\'s', 'these', 'they', 'they\'d', 'they\'ll', 'they\'re', 'they\'ve', 'this', 'those', 'through', 'to', 'too',
   'under', 'until', 'up', 'very',
-  'was', 'wasn\'t', 'we', 'we\'d', 'we\'ll', 'we\'re', 'we\'ve', 'were', 'weren\'t', 'what', 'what\'s', 'when', 'when\'s', 'which', 'while', 'who', 'who\'s', 'whom', 'why', 'why\'s', 'with', 'won\'t', 'would', 'wouldn\'t',
+  'was', 'we', 'we\'d', 'we\'ll', 'we\'re', 'we\'ve', 'were', 'what', 'what\'s', 'when', 'when\'s', 'which', 'while', 'who', 'who\'s', 'whom', 'why', 'why\'s', 'with', 'would',
   'you', 'you\'d', 'you\'ll', 'you\'re', 'you\'ve', 'your', 'yours', 'yourself', 'yourselves',
   'want', 'would', 'could', 'please'
+  // Note: 'not', 'never', 'cannot', 'no', 'nor' are deliberately excluded to preserve negation semantics
 ]);
 
 /**
@@ -31,47 +32,77 @@ export function normalizeWord(word: string): string {
   if (w === 'pakage' || w === 'packge') return 'packag';
 
   // Canonical intent mapping for FAQ queries
-  if (['create', 'creating', 'creation', 'signup', 'sign-up', 'sign', 'registering', 'registration', 'register', 'onboarding'].includes(w)) {
+  if (['create', 'creating', 'creation', 'signup', 'sign-up', 'sign', 'registering', 'registration', 'register', 'regster', 'registar', 'onboarding', 'join', 'enroll'].includes(w)) {
     return 'regist';
   }
-  if (['account', 'accounts', 'profile'].includes(w)) {
+  if (['account', 'accounts', 'profile', 'membership'].includes(w)) {
     return 'account';
   }
-  if (['login', 'logging', 'signin', 'sign-in', 'log-in'].includes(w)) {
+  if (['login', 'logging', 'signin', 'sign-in', 'log-in', 'auth', 'authenticate', 'authentication'].includes(w)) {
     return 'login';
   }
-  if (['orders', 'ordering', 'ordered', 'order'].includes(w)) {
+  if (['orders', 'ordering', 'ordered', 'order', 'purchase', 'purchased', 'item', 'items', 'bought'].includes(w)) {
     return 'order';
   }
-  if (['payments', 'paying', 'paid', 'payment', 'pay'].includes(w)) {
+  if (['payments', 'paying', 'paid', 'payment', 'pay', 'checkout', 'billing', 'bill'].includes(w)) {
     return 'pay';
   }
-  if (['track', 'tracking', 'tracked', 'where', 'check'].includes(w)) {
+  if (['track', 'tracking', 'tracked', 'where', 'check', 'status', 'locate', 'tracing', 'trace'].includes(w)) {
     return 'track';
   }
-  if (['returns', 'returning', 'returned', 'return'].includes(w)) {
+  if (['returns', 'returning', 'returned', 'return', 'exchange', 'exchanging'].includes(w)) {
     return 'return';
   }
-  if (['refunds', 'refunding', 'refunded', 'refund'].includes(w)) {
+  if (['refunds', 'refunding', 'refunded', 'refund', 'reimbursement', 'reimburse', 'moneyback'].includes(w)) {
     return 'refund';
   }
-  if (['ship', 'shipping', 'shipped', 'shipment', 'delivery', 'delivering', 'delivered', 'deliveries'].includes(w)) {
+  if (['ship', 'shipping', 'shipped', 'shipment', 'delivery', 'delivering', 'delivered', 'deliveries', 'dispatch', 'courier', 'parcel', 'package', 'packag'].includes(w)) {
     return 'ship';
   }
-  if (['card', 'cards', 'credit', 'debit'].includes(w)) {
+  if (['card', 'cards', 'credit', 'debit', 'visa', 'mastercard', 'amex'].includes(w)) {
     return 'card';
   }
-  if (['upi'].includes(w)) {
+  if (['upi', 'gpay', 'paytm', 'phonepe'].includes(w)) {
     return 'upi';
   }
-  if (['prices', 'pricing', 'costs', 'costing', 'price', 'cost'].includes(w)) {
+  if (['prices', 'pricing', 'costs', 'costing', 'price', 'cost', 'charge', 'rate', 'fee', 'fees'].includes(w)) {
     return 'price';
   }
-  if (['subscriptions', 'subscribing', 'subscribed', 'subscription'].includes(w)) {
+  if (['subscriptions', 'subscribing', 'subscribed', 'subscription', 'plan', 'tier', 'membership'].includes(w)) {
     return 'subscrib';
   }
-  if (['passwords', 'password', 'passcode'].includes(w)) {
+  if (['passwords', 'password', 'passcode', 'credential', 'credentials', 'passwrd'].includes(w)) {
     return 'password';
+  }
+  if (['cancel', 'canceling', 'cancelling', 'cancellation', 'terminate', 'unsubscribe', 'stop'].includes(w)) {
+    return 'cancel';
+  }
+  if (['support', 'suport', 'suprt', 'assistance', 'assist', 'agent', 'representative', 'operator', 'human'].includes(w)) {
+    return 'support';
+  }
+  if (['method', 'methods', 'methd', 'methds', 'options', 'modes', 'types'].includes(w)) {
+    return 'method';
+  }
+  if (['invoice', 'invoices', 'receipt', 'receipts', 'statement'].includes(w)) {
+    return 'invoice';
+  }
+  if (['discount', 'discounts', 'annual', 'yearly', 'promotion', 'coupon'].includes(w)) {
+    return 'discount';
+  }
+  if (['damaged', 'damage', 'broken', 'missing', 'lost', 'defective'].includes(w)) {
+    return 'damag';
+  }
+  if (['international', 'internationally', 'worldwide', 'global', 'overseas', 'abroad'].includes(w)) {
+    return 'internat';
+  }
+  if (['document', 'documents', 'paperwork', 'requirements', 'requirement', 'proof', 'id'].includes(w)) {
+    return 'document';
+  }
+  if (['bug', 'bugs', 'glitch', 'error', 'errors', 'crash', 'outage', 'failure', 'broken', 'issue', 'problem'].includes(w)) {
+    return 'troubleshoot';
+  }
+  if (['privacy', 'private', 'gdpr', 'ccpa', 'protection', 'secure', 'security'].includes(w)) {
+    return 'privaci';
   }
 
   // Morphological suffix stripping
@@ -127,11 +158,24 @@ export interface PreprocessingResult {
 export function preprocessText(text: string): PreprocessingResult {
   const raw = text || '';
 
-  // Step 1: Convert text to lowercase
+  // Step 1: Convert text to lowercase and expand common contractions
   const lowercased = raw.toLowerCase().trim();
+  const expanded = lowercased
+    .replace(/\bcan\'t\b/g, 'cannot')
+    .replace(/\bwon\'t\b/g, 'will not')
+    .replace(/\bdon\'t\b/g, 'do not')
+    .replace(/\bdoesn\'t\b/g, 'does not')
+    .replace(/\bdidn\'t\b/g, 'did not')
+    .replace(/\bisn\'t\b/g, 'is not')
+    .replace(/\baren\'t\b/g, 'are not')
+    .replace(/\bwasn\'t\b/g, 'was not')
+    .replace(/\bweren\'t\b/g, 'were not')
+    .replace(/\bwhat\'s\b/g, 'what is')
+    .replace(/\bhow\'s\b/g, 'how is')
+    .replace(/\bwhere\'s\b/g, 'where is');
 
   // Step 2: Remove unnecessary punctuation and special characters (keeping alphanumerics and hyphens)
-  const cleaned = lowercased
+  const cleaned = expanded
     .replace(/[^\w\s-]/g, ' ')
     .replace(/_/g, ' ')
     .replace(/\s+/g, ' ')

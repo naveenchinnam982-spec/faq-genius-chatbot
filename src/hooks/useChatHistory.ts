@@ -100,9 +100,20 @@ export function useChatHistory() {
       totalQuestionsAsked: prev.totalQuestionsAsked + 1,
     }));
 
+    // Derive conversation context from recent messages for follow-up questions
+    const lastBotWithFaq = [...messages].reverse().find((m) => m.sender === 'bot' && m.matchedFAQId);
+    const lastUserMsg = [...messages].reverse().find((m) => m.sender === 'user');
+
+    const conversationContext = lastBotWithFaq
+      ? {
+          lastFaqId: lastBotWithFaq.matchedFAQId,
+          lastQuery: lastUserMsg?.text,
+        }
+      : undefined;
+
     // Realistic typing indicator delay (350ms - 550ms)
     setTimeout(() => {
-      const matchResult = defaultFAQMatcher.matchQuestion(trimmed);
+      const matchResult = defaultFAQMatcher.matchQuestion(trimmed, conversationContext);
 
       const botMessage: ChatMessage = {
         id: `bot-${Date.now()}`,

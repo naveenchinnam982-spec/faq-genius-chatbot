@@ -27,6 +27,14 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     if (!isBot || !message.matchMethod) return null;
 
     if (message.matchMethod === 'intent') {
+      if (message.matchedFAQId) {
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80">
+            <Sparkles className="w-2.5 h-2.5 text-indigo-500" />
+            <span>Contextual Follow-Up Answer</span>
+          </span>
+        );
+      }
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80">
           <Sparkles className="w-2.5 h-2.5 text-indigo-500" />
